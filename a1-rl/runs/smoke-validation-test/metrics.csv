@@ -1,0 +1,2 @@
+steps,mean_forward_speed,hard_limit_fraction,episode_success_rate,reward_velocity,reward_alive,reward_orientation,reward_height,reward_feet,reward_smooth,reward_energy,reward_fall
+128,-0.05724261514259509,0.06523437499999994,0.0,-0.5572426151425951,0.5,0.0,0.0,0.0,0.0,0.0,-4.6875

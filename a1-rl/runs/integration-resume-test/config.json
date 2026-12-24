@@ -1,0 +1,27 @@
+{
+  "seed": 0,
+  "requested_steps": 128,
+  "n_envs": 1,
+  "smoke": false,
+  "env": {
+    "slope_deg": 3.0,
+    "flat_probability": 0.0,
+    "schedule": [
+      800000,
+      2500000,
+      100000
+    ]
+  },
+  "resume": "E:\\\u8bfe\u7a0b\u6587\u4ef6\\\u673a\u5668\u4eba\u63a7\u5236\\\u53cc\u4eba\u9879\u76ee\\a1-rl\\runs\\smoke-integration-s0\\model.zip",
+  "ppo": {
+    "n_steps": 128,
+    "batch_size": 64,
+    "n_epochs": 2,
+    "learning_rate": 0.0001,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.005,
+    "start_steps": 4096
+  }
+}

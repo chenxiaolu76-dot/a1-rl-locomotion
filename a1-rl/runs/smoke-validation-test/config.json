@@ -1,0 +1,46 @@
+{
+  "seed": 0,
+  "requested_steps": 128,
+  "n_envs": 1,
+  "smoke": true,
+  "env": {
+    "slope_deg": 0,
+    "flat_probability": 0.5,
+    "schedule": [
+      800,
+      2500,
+      400
+    ]
+  },
+  "eval_every": 128,
+  "eval_episodes": 1,
+  "source_sha256": {
+    "a1_robot.py": "e0174e94f8ab8b72d5263cf4c059a8b8944eb024087b15d87be0e80c253b2be1",
+    "a1_env.py": "3fae4685ab24c15afe282407772f55465010d822593f51921f88914d2c3a542e",
+    "terrain.py": "8dff8e3a6e7fbfbb4dbc9b940cd3d334785e0ce04e89237455c25e4fd09b27c6",
+    "rewards.py": "2dfa188a1ad7c844dc3e95b03f63b2705caf1963cde44f4fe6cefed20f3a0c49",
+    "train.py": "f4606e02c51eb824cec49685c157cb2634f95cd01e52862bb3d815634ea098e3",
+    "evaluate.py": "435b1ce81b05423da59272ed245f68865ca7eebe9ac4055fd1c44b9507298c61",
+    "assets/a1.urdf": "f2ad2293b13de4b198ee13acc1c0e88846dd2249b833703c93998ea59de6e428"
+  },
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.6.0+cpu",
+    "gymnasium": "1.1.1",
+    "sb3": "2.6.0",
+    "numpy": "2.4.6",
+    "pybullet_api": 202010061
+  },
+  "resume": null,
+  "ppo": {
+    "n_steps": 128,
+    "batch_size": 64,
+    "n_epochs": 2,
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.005,
+    "start_steps": 0
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "success": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 2
+  },
+  "fell": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 2
+  },
+  "duration_s": {
+    "mean": 24.0,
+    "std": 0.0,
+    "n": 2
+  },
+  "distance_m": {
+    "mean": -0.01819935797060856,
+    "std": 0.0014020148292752063,
+    "n": 2
+  },
+  "steady_samples": {
+    "mean": 1050.0,
+    "std": 0.0,
+    "n": 2
+  },
+  "speed_mae_m_s": {
+    "mean": 0.4999817704296107,
+    "std": 1.2920279706628022e-07,
+    "n": 2
+  },
+  "speed_accuracy": {
+    "mean": 3.6459140778599686e-05,
+    "std": 2.5840559413256045e-07,
+    "n": 2
+  },
+  "max_abs_roll_rad": {
+    "mean": 0.005351033253767021,
+    "std": 0.0019053555169357562,
+    "n": 2
+  },
+  "roll_rms_rad": {
+    "mean": 0.005093322282685593,
+    "std": 0.0019228815597162378,
+    "n": 2
+  },
+  "max_abs_pitch_rad": {
+    "mean": 0.05681896990919658,
+    "std": 0.0010165625916117088,
+    "n": 2
+  },
+  "pitch_rms_rad": {
+    "mean": 0.056556672262090844,
+    "std": 0.001021785322125017,
+    "n": 2
+  },
+  "pitch_relative_to_slope_rms_rad": {
+    "mean": 0.030709844965888373,
+    "std": 0.0010217815293851852,
+    "n": 2
+  },
+  "specific_energy_j_kg_m": {
+    "mean": null,
+    "std": null,
+    "n": 0
+  },
+  "max_abs_lateral_m": {
+    "mean": 0.005381170712309293,
+    "std": 0.004757703750392723,
+    "n": 2
+  },
+  "lateral_rms_m": {
+    "mean": 0.005262429030559595,
+    "std": 0.0047392616050142425,
+    "n": 2
+  },
+  "hard_limit_fraction": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 2
+  },
+  "soft_limit_hip_fraction": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 2
+  },
+  "soft_limit_thigh_fraction": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 2
+  },
+  "soft_limit_calf_fraction": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 2
+  }
+}

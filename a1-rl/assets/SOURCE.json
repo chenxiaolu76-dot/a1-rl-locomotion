@@ -1,0 +1,10 @@
+{
+  "a1_original.urdf": {
+    "url": "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/robots/a1_description/urdf/a1.urdf",
+    "sha256": "b5feb8464ed82f6f6ac1905e915d5177b887e6f338e0f8f810da35fd4395a607"
+  },
+  "UNITREE_LICENSE.txt": {
+    "url": "https://raw.githubusercontent.com/unitreerobotics/unitree_ros/master/LICENSE",
+    "sha256": "84aac59fd3246e3ddc49d1387644e8fcf43b0def4f0b9fe687f372e90446df2d"
+  }
+}

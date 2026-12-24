@@ -1,0 +1,65 @@
+{
+  "soft": {
+    "kp": [
+      30,
+      40,
+      50
+    ],
+    "kd": [
+      0.8,
+      1.0,
+      1.2
+    ],
+    "standing_height_mean_m": 0.2990631468584426,
+    "standing_height_range_m": 0.0005991767710855078,
+    "standing_error_rms_rad": 0.05449324448220601,
+    "standing_hard_limit_fraction": 0.0,
+    "step_final_error_rms_rad": 0.0781124497748787,
+    "step_max_overshoot_vs_final_rad": 0.05723087194028054,
+    "step_settled_within_0_01_rad_of_final": false,
+    "step_settling_time_s": null,
+    "step_hard_limit_fraction": 0.0
+  },
+  "nominal": {
+    "kp": [
+      40,
+      50,
+      60
+    ],
+    "kd": [
+      0.8,
+      1.0,
+      1.2
+    ],
+    "standing_height_mean_m": 0.3015047083257907,
+    "standing_height_range_m": 0.0006382500663685842,
+    "standing_error_rms_rad": 0.04447137524648471,
+    "standing_hard_limit_fraction": 0.0,
+    "step_final_error_rms_rad": 0.06139420710681954,
+    "step_max_overshoot_vs_final_rad": 0.07844531371347863,
+    "step_settled_within_0_01_rad_of_final": false,
+    "step_settling_time_s": null,
+    "step_hard_limit_fraction": 0.0
+  },
+  "stiff": {
+    "kp": [
+      60,
+      70,
+      80
+    ],
+    "kd": [
+      1.2,
+      1.4,
+      1.6
+    ],
+    "standing_height_mean_m": 0.30438880081443676,
+    "standing_height_range_m": 0.00017799107153404492,
+    "standing_error_rms_rad": 0.03234932371402344,
+    "standing_hard_limit_fraction": 0.0,
+    "step_final_error_rms_rad": 0.041584121053427674,
+    "step_max_overshoot_vs_final_rad": 0.060455205541212975,
+    "step_settled_within_0_01_rad_of_final": true,
+    "step_settling_time_s": 1.588,
+    "step_hard_limit_fraction": 0.0
+  }
+}
