@@ -1,8 +1,14 @@
 """Reward terms and the three-stage weight schedule."""
+import math
+
 import numpy as np
 
+FULL_SCHEDULE = (800_000, 2_500_000, 100_000)
+SMOKE_SCHEDULE = (800, 2500, 400)
+CLOCKS = ("global", "run", "curriculum")
 
-def stage_weights(step, schedule=(800_000, 2_500_000, 100_000),
+
+def stage_weights(step, schedule=FULL_SCHEDULE,
                   hard_switch=False, disabled=()):
     """Weights for the three-stage reward schedule.
 
@@ -26,6 +32,56 @@ def stage_weights(step, schedule=(800_000, 2_500_000, 100_000),
             raise ValueError(f"Unknown reward term: {name}")
         weights[name] = 0.0
     return weights
+
+
+def resolve_schedule(spec=None, *, smoke=False, hard_switch=False, disabled=()):
+    """Canonical JSON form shared by configuration previews and environments."""
+    if spec is None:
+        spec = {}
+    if not isinstance(spec, dict):
+        raise ValueError("reward_schedule must be an object")
+    mode = spec.get("mode", "staged")
+    if mode not in ("fixed", "staged"):
+        raise ValueError(f"Unknown reward_schedule.mode: {mode}")
+    allowed = {"mode", "weights"} if mode == "fixed" else {
+        "mode", "clock", "stage_b", "stage_c", "ramp"}
+    extra = spec.keys() - allowed
+    if extra:
+        raise ValueError(f"Unexpected {mode} reward_schedule fields: {sorted(extra)}")
+    if mode == "fixed":
+        if hard_switch or disabled:
+            raise ValueError("fixed weights conflict with hard_switch or disabled_rewards")
+        weights = spec.get("weights")
+        required = set(stage_weights(0))
+        if not isinstance(weights, dict) or set(weights) != required:
+            raise ValueError(f"fixed weights require exactly {sorted(required)}")
+        for name, value in weights.items():
+            if type(value) not in (float, int) or not math.isfinite(value) or value < 0:
+                raise ValueError(f"Invalid weight for {name}")
+        return {"mode": mode, "weights": dict(weights)}
+
+    clock = spec.get("clock", "global")
+    if clock not in CLOCKS:
+        raise ValueError(f"Unknown reward_schedule.clock: {clock}")
+    defaults = SMOKE_SCHEDULE if smoke else FULL_SCHEDULE
+    result = {"mode": mode, "clock": clock}
+    for field, default in zip(("stage_b", "stage_c", "ramp"), defaults):
+        value = spec.get(field, default)
+        if type(value) is not int or value <= 0:
+            raise ValueError(f"reward_schedule.{field} must be a positive integer")
+        result[field] = value
+    if result["stage_b"] >= result["stage_c"]:
+        raise ValueError("stage_b must precede stage_c")
+    if not hard_switch and result["stage_b"] + result["ramp"] > result["stage_c"]:
+        raise ValueError("stage_b + ramp must not exceed stage_c")
+    return result
+
+
+def weights_at(spec, step, hard_switch=False, disabled=()):
+    if spec["mode"] == "fixed":
+        return spec["weights"].copy()
+    return stage_weights(step, (spec["stage_b"], spec["stage_c"], spec["ramp"]),
+                         hard_switch, disabled)
 
 
 def compute_reward(v_forward, target_speed, gravity_body, height, stand_height,

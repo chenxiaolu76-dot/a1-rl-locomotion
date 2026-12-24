@@ -54,8 +54,10 @@ class A1Robot:
             )
         by_name = {}
         self.foot_links = []
+        self.link_names = {-1: "trunk"}
         for index in range(p.getNumJoints(self.body, physicsClientId=client)):
             info = p.getJointInfo(self.body, index, physicsClientId=client)
+            self.link_names[index] = info[12].decode()
             if info[2] == p.JOINT_REVOLUTE:
                 by_name[info[1].decode()] = index
             if info[12].decode() in {f"{leg}_foot" for leg in LEGS}:
@@ -88,6 +90,7 @@ class A1Robot:
 
     def apply_pd(self, target):
         target = np.clip(np.asarray(target, dtype=float), self.lower, self.upper)
+        self.last_target = target
         q, qd = self.joint_state()
         # Callers that need the velocity used for this torque can reuse it
         # instead of querying PyBullet again.

@@ -26,6 +26,21 @@ def main():
     axes[2].plot(steps, [float(r["hard_limit_fraction"]) for r in rows])
     axes[2].set_ylabel("Torque limit fraction")
     axes[2].set_xlabel("Environment steps")
+    log = args.run_dir / "weights.csv"
+    if log.is_file():
+        with log.open(encoding="utf-8", newline="") as f:
+            weights = list(csv.DictReader(f))
+        # A change is plotted at the first logged update, not the nominal boundary.
+        for stage, color in (("B", "tab:orange"), ("C", "tab:green")):
+            if not weights:
+                break
+            change = next((int(r["steps"]) for prev, r in zip(weights, weights[1:])
+                           if r.get("stage") == stage and prev.get("stage") != stage), None)
+            if change is not None:
+                for ax in axes:
+                    ax.axvline(change, ls="--", color=color, lw=1)
+                axes[0].text(change, 0.95, " " + stage, transform=axes[0].get_xaxis_transform(),
+                             color=color, va="top")
     for ax in axes:
         ax.grid(alpha=0.3)
     out = args.run_dir / "training_metrics.png"

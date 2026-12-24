@@ -1,13 +1,69 @@
-# A1 仿真控制 · 第一阶段
+# A1 仿真控制 · 第三版实验入口
 
-目前实现了 Unitree A1 模型加载、力矩 PD、站立与标定、Gymnasium 平地和斜坡环境、PPO 训练、评估、视频和曲线导出，以及 E0 CPG 基线、E2 奖励消融开关和 E3/E4/E5 实验配置。平地 E0/E1 数据已跑出，其余正式实验数据尚未跑出。
+第三版工程使用 `-v2` 标识第二轮实验。旧 E2 仅作预实验，原先的 80 万步预算未覆盖能耗阶段。新版配置与输出目录独立，尚未完成正式训练。以下命令均从 `a1-rl/` 运行。依赖见下文的安装说明。
+
+## 服务器检查（不会训练）
+
+```bash
+python -m unittest discover -s tests -v
+python train.py --config configs/e1_flat_cpg_800k_v2.json --dry-run
+python run_experiments.py --suite flat-v2 --seeds 0 1 2 --dry-run
+python run_experiments.py --suite e4-v2 --through 8 --seeds 0 --dry-run
+python run_experiments.py --suite e5-v2 --seeds 0 --dry-run
+```
+
+开始前核对 seed 0 的旧平地模型 `runs/E1-flat-cpg-s0/model.zip` 及同目录的 `config.json`。旧模型使用 NumPy 2 保存，若加载时报找不到 `numpy._core.numeric`，请检查当前 Python 环境中的 NumPy 版本。
+
+### 只评估坡度，不更新模型参数
+
+```bash
+python run_experiments.py --suite diagnose-v2 --seeds 0 --angles 0 1 2 3 --eval-seed 200 --episodes 5
+python run_experiments.py --suite diagnose-v2 --seeds 0 --episodes 20 --eval-seed 100
+```
+
+第一条用于调试。第二条让独立 CPG 与平地残差策略分别在 0°、1°、2°、3°、5°、8° 测试 20 回合，结果保存在 `reports/`。只测残差模型可用 `e3-v2`。固定模型诊断可以给 `evaluate.py` 传入 `--cpg-residual-scale 0` 和新的 `--out`，覆盖值只用于本次评估。
+
+### 正式训练命令（运行后将使用 CPU 训练）
+
+按阶段分别执行。先跑平地四组 seed 0，核对输出后再执行第二条。第二条复用已验证的 seed 0，训练其余两个种子并汇总。单独执行基线或消融可选 `e1-v2`、`e2-v2`。
+
+```bash
+python run_experiments.py --suite flat-v2 --seeds 0
+python run_experiments.py --suite flat-v2 --seeds 0 1 2
+```
+
+坡度先做 49,152 步短试，再根据前进距离、姿态和摔倒原因决定是否启动正式 3° 训练。短试与正式实验独立。默认每个训练种子读取自己的 `runs/E1-flat-cpg-s<seed>/model.zip`，如需共享指定父模型可加 `--parent`，并注明只有微调种子不同。
+
+```bash
+python train.py --config configs/e4_slope3_fixed_v2.json --resume runs/E1-flat-cpg-s0/model.zip --steps 49152 --eval-every 16384 --seed 0 --run-dir runs/E4-debug-slope3-fixed-v2-s0
+python evaluate.py --model runs/E4-debug-slope3-fixed-v2-s0/model.zip --slope 3 --episodes 10 --seed 200 --out reports/E4-debug-slope3-fixed-v2-s0
+python run_experiments.py --suite e4-v2 --through 3 --seeds 0
+python run_experiments.py --suite e4-v2 --through 5 --seeds 0
+python run_experiments.py --suite e4-v2 --through 8 --seeds 0
+python run_experiments.py --suite e5-v2 --seeds 0
+```
+
+E4 每级继承上一坡度模型，默认仅到 3°。E5 复用或补跑 E4 的 3° 混合组，再从同一父模型训练纯坡组。已完成训练会校验配置、代码哈希、模型、实际步数与父模型。评估目录缺失时仅补评估，有冲突或不完整的输出时停止并保留现场。修改配置或代码后需要新的实验目录。旧版 `--suite all` 不包含新版实验。
+
+### 结果读取
+
+| 文件 | 含义 |
+| --- | --- |
+| `config.json` | 生效的训练参数、父模型、起步计数、预期步数 |
+| `weights.csv` | 权重更新后用于下一步的实际权重、全局及本次和课程步数 |
+| `metrics.csv`、`validation.csv` | 每批加权平均奖励与定期验证。用 `python plot_metrics.py --run-dir <目录>` 绘图 |
+| `completed.json` | 最终模型保存成功后写入，记录实际步数、训练和验证用时、模型校验值 |
+| `startup.json`、`episodes.csv` | 重置与前五个控制周期、终止原因、最低高度、非足端触地连杆、动作变化 |
+| `evaluation.json`、`summary.json` | 模型及评估设置、有效样本数与统计结果。CPG 对应文件以输出 CSV 名称为前缀 |
+
+平地 `success` 仍是 20 秒未摔倒。新增 `flat_walk_success` 同时要求前进 ≥8 m、稳态速度精度 ≥80%，另看横向偏移判断直行。各摔倒原因可同时出现。动作变化取每个控制周期相邻向量差的平方和，再对时间平均。残差动作指标仅适用于残差策略，关节目标指标可跨策略比较。少于两步留空。跨种子汇总以每个模型的有效回合均值为单位计算样本标准差，只有一个种子时标准差留空。
 
 ## 当前结果（seed 0）
 
 - E0 CPG 基线：20 回合成功率 0.95，速度精度约 0.835，详见 `reports/E0-eval-summary.json`。
 - E1 纯 PPO（`runs/E1-flat-s0`）：失败，最终验证速度精度约 0.0005，策略停在原地。
 - E1 CPG 残差 PPO（`runs/E1-flat-cpg-s0`）：在 5 万步验证达到精度 0.833、成功率 1.0，连续三次达标后于 15 万步早停；20 回合正式评估成功率 1.0、速度精度 0.820、平均距离 9.35 m、比能耗 11.75 J/(kg·m)。
-- 平地模型直接测 3° 斜坡：5 回合全部摔倒，说明坡度迁移仍需单独做适配，E4 不能直接使用平地残差先验。
+- 平地模型直接测 3° 斜坡时 5 回合全部摔倒，建议先诊断再决定是否调整步态。
 
 ## 安装与运行
 
@@ -44,7 +100,7 @@ python -m unittest discover -s tests -v
 
 重新生成模型使用 `python tools/prepare_model.py`。
 
-## 下一步
+## 旧版命令参考（历史复现，请换用新输出目录）
 
 先运行冒烟测试，再进行正式平地训练。以下命令均在 `a1-rl` 目录执行。
 

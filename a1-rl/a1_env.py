@@ -8,7 +8,7 @@ import pybullet as p
 
 from a1_robot import A1Robot, DT, POLICY_SUBSTEPS, Q_STAND, TORQUE_LIMIT, create_world
 from cpg_core import CANDIDATES, cpg_targets
-from rewards import compute_reward, stage_weights
+from rewards import compute_reward, resolve_schedule, weights_at
 from terrain import set_ground_slope
 
 CONTROL_DT = DT * POLICY_SUBSTEPS
@@ -21,9 +21,9 @@ class A1Env(gym.Env):
     metadata = {"render_modes": ["human"], "render_fps": 50}
 
     def __init__(self, slope_deg=0.0, flat_probability=0.0, target_speed=0.5,
-                 render_mode=None, randomize=True, schedule=(800_000, 2_500_000, 100_000),
+                 render_mode=None, randomize=True, schedule=None, reward_schedule=None,
                  hard_switch=False, disabled_rewards=(), cpg_residual=False,
-                 cpg_candidate="tracking", cpg_residual_scale=0.25):
+                 cpg_candidate="tracking", cpg_residual_scale=0.25, diagnostics=False):
         super().__init__()
         if render_mode not in (None, "human"):
             raise ValueError("render_mode must be None or human")
@@ -31,23 +31,28 @@ class A1Env(gym.Env):
             raise ValueError("Invalid terrain settings")
         if cpg_residual and cpg_candidate not in CANDIDATES:
             raise ValueError(f"Unknown CPG candidate: {cpg_candidate}")
-        if cpg_residual_scale < 0:
+        if not math.isfinite(cpg_residual_scale) or cpg_residual_scale < 0:
             raise ValueError("cpg_residual_scale must be non-negative")
         self.requested_slope = float(slope_deg)
         self.flat_probability = float(flat_probability)
         self.target_speed = float(target_speed)
         self.render_mode = render_mode
         self.randomize = randomize
-        self.schedule = tuple(schedule)
+        self.diagnostics = diagnostics
+        if schedule is not None:  # Existing checkpoints store a three-element list.
+            if reward_schedule is not None:
+                raise ValueError("Specify only one of schedule and reward_schedule")
+            b, c, ramp = schedule
+            reward_schedule = dict(stage_b=b, stage_c=c, ramp=ramp)
+        self.schedule = resolve_schedule(reward_schedule, hard_switch=hard_switch,
+                                         disabled=disabled_rewards)
         self.hard_switch = bool(hard_switch)
         self.disabled_rewards = tuple(disabled_rewards)
         self.cpg_residual = bool(cpg_residual)
         self.cpg_residual_scale = float(cpg_residual_scale)
         self.cpg_params = CANDIDATES[cpg_candidate] if self.cpg_residual else None
-        self.training_step = 10**12  # evaluation uses all reward terms by default
-        self.weights = stage_weights(self.training_step, self.schedule,
-                                     hard_switch=self.hard_switch,
-                                     disabled=self.disabled_rewards)
+        self.training_step = None
+        self.set_training_step(10**12)  # evaluation defaults to final weights
         self.client, self.ground = create_world(gui=render_mode == "human")
         try:
             self.robot = A1Robot(self.client)
@@ -59,6 +64,7 @@ class A1Env(gym.Env):
         self.previous_action = np.zeros(12)
         self.steps = 0
         self.slope = 0.0
+        self.min_height = 0.35
         self.start_x = 0.0
         self.start_y = 0.0
 
@@ -66,9 +72,19 @@ class A1Env(gym.Env):
         step = int(step)
         if step != self.training_step:
             self.training_step = step
-            self.weights = stage_weights(step, self.schedule,
-                                         hard_switch=self.hard_switch,
-                                         disabled=self.disabled_rewards)
+            self.weights = weights_at(self.schedule, step, self.hard_switch, self.disabled_rewards)
+        return self.weights.copy()
+
+    def _clearance(self, theta):
+        states = p.getLinkStates(self.robot.body, self.robot.foot_links,
+                                 computeForwardKinematics=1, physicsClientId=self.client)
+        return np.array([s[0][2] * math.cos(theta) - s[0][0] * math.sin(theta) - 0.02
+                         for s in states])
+
+    def _trace(self, contacts, clearance, target, height, roll, pitch):
+        return dict(step=self.steps, height_m=height, roll_rad=roll, pitch_rad=pitch,
+                    foot_clearance_m=clearance.tolist(), target_rad=target.tolist(),
+                    contact_links=sorted({self.robot.link_names[c[3]] for c in contacts}))
 
     def _state(self):
         pos, orn = p.getBasePositionAndOrientation(self.robot.body, physicsClientId=self.client)
@@ -103,8 +119,16 @@ class A1Env(gym.Env):
         self.steps = 0
         self.start_x = x
         self.start_y = y
+        self.min_height = 0.35
         obs, *_ = self._state()
-        return obs, {"slope_deg": self.slope}
+        info = {"slope_deg": self.slope}
+        if self.diagnostics:
+            contacts = p.getClosestPoints(self.robot.body, self.ground, 0,
+                                          physicsClientId=self.client)
+            info["trace"] = self._trace(contacts, self._clearance(theta),
+                                        np.clip(q, self.robot.lower, self.robot.upper),
+                                        self.min_height, 0., -theta)
+        return obs, info
 
     def step(self, action):
         action = np.asarray(action, dtype=float)
@@ -141,12 +165,11 @@ class A1Env(gym.Env):
         progress = (pos[0] - self.start_x) / math.cos(theta)
         contacts = p.getContactPoints(bodyA=self.robot.body, bodyB=self.ground,
                                       physicsClientId=self.client)
-        nonfoot = any(c[3] not in self.robot.foot_links for c in contacts)
-        fell = bool(height < 0.16 or gravity[2] > -0.5 or nonfoot)
-        foot_states = p.getLinkStates(self.robot.body, self.robot.foot_links,
-                                      computeForwardKinematics=1, physicsClientId=self.client)
-        clearance = np.array([s[0][2] * math.cos(theta) - s[0][0] * math.sin(theta) - 0.02
-                              for s in foot_states])
+        nonfoot = {c[3] for c in contacts if c[3] not in self.robot.foot_links}
+        low, tilt = bool(height < 0.16), bool(gravity[2] > -0.5)
+        fell = low or tilt or bool(nonfoot)
+        self.min_height = min(self.min_height, height)
+        clearance = self._clearance(theta)
         power = power_sum / POLICY_SUBSTEPS
         reward, terms = compute_reward(forward_speed, self.target_speed, gravity, height,
                                        STAND_HEIGHT, clearance, action, previous, power, fell,
@@ -158,11 +181,20 @@ class A1Env(gym.Env):
         success = bool(slope_success or (truncated and not self.slope))
         roll, pitch, _ = p.getEulerFromQuaternion(orn)
         info = {"slope_deg": self.slope, "fell": fell, "is_success": success,
+                "low_height": low, "excessive_tilt": tilt, "nonfoot_contact": bool(nonfoot),
+                "contact_links": sorted(self.robot.link_names[i] for i in nonfoot),
+                "min_height": self.min_height,
                 "reward_terms": terms, "forward_speed": float(forward_speed),
                 "height": float(height), "roll": float(roll), "pitch": float(pitch),
                 "lateral_y": float(pos[1] - self.start_y), "progress": float(progress),
                 "power_w": power, "hard_limit_fraction": hard_count / (12 * POLICY_SUBSTEPS),
                 "soft_limit_fraction_by_type": (soft_count / (4 * POLICY_SUBSTEPS)).tolist()}
+        if self.diagnostics:
+            info["target"] = self.robot.last_target
+            info["residual"] = action if self.cpg_residual else None
+            if self.steps <= 5:
+                info["trace"] = self._trace(contacts, clearance, self.robot.last_target,
+                                            height, roll, pitch)
         return obs, reward, terminated, truncated, info
 
     def close(self):

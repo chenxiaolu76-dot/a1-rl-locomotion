@@ -46,10 +46,10 @@ class CPGPolicy:
         return action, None
 
 
-def evaluate_cpg(params, episodes, seed, slope=0.0):
+def evaluate_cpg(params, episodes, seed, slope=0.0, traces=None):
     settings = {"slope_deg": float(slope), "flat_probability": 0.0, "randomize": True}
     policy = CPGPolicy(params)
-    rows = evaluate_policy(policy, settings, episodes, seed)
+    rows = evaluate_policy(policy, settings, episodes, seed, traces)
     return rows, summarize(rows)
 
 
@@ -137,16 +137,26 @@ def main():
         parser.error("Episode counts and video duration must be positive")
 
     candidate = args.candidate
+    summary_path = args.summary or args.out.with_name(args.out.stem + "-summary.json")
+    trace_path = args.out.with_name(args.out.stem + "-startup.json")
+    candidates_out = args.candidates_out or args.out.with_name("E0-candidates.csv")
+    outputs = [args.out, summary_path, trace_path, args.video_out]
+    if args.tune or candidate == "auto":
+        outputs.append(candidates_out)
+    for path in outputs:
+        if path and path.exists():
+            parser.error(f"Output already exists: {path}. Choose a new path.")
     if args.tune or candidate == "auto":
         candidate_rows, best = tune_candidates(args.tune_episodes, args.tune_seed, args.slope)
-        candidates_out = args.candidates_out or args.out.with_name("E0-candidates.csv")
         write_candidates(candidate_rows, candidates_out)
         candidate = best
         print(f"Best CPG candidate: {candidate} (saved comparison to {candidates_out.resolve()})")
 
     params = CANDIDATES[candidate]
-    rows, summary = evaluate_cpg(params, args.episodes, args.seed, args.slope)
-    summary_path = args.summary or args.out.with_name(args.out.stem + "-summary.json")
+    traces = []
+    rows, summary = evaluate_cpg(params, args.episodes, args.seed, args.slope, traces)
+    trace_path.parent.mkdir(parents=True, exist_ok=True)
+    trace_path.write_text(json.dumps(traces, indent=2), encoding="utf-8")
     write_evaluation(rows, summary, args.out, summary_path, candidate, params,
                      args.episodes, args.seed, args.slope)
     print(json.dumps({"candidate": candidate, **params.to_dict(), "metrics": summary}, indent=2))
