@@ -1,0 +1,29 @@
+{
+  "model_sha256": "a3c4e29516a991774a9129f762f8eb3a5fd81190ce5751cf983dc089ff27fca7",
+  "seed": 100,
+  "episodes": 20,
+  "settings": {
+    "slope_deg": 3.0,
+    "flat_probability": 0.0,
+    "reward_schedule": {
+      "mode": "fixed",
+      "weights": {
+        "velocity": 1.0,
+        "alive": 0.5,
+        "fall": 1.0,
+        "orientation": 0.3,
+        "height": 0.1,
+        "feet": 0.1,
+        "smooth": 0.01,
+        "energy": 0.0001
+      }
+    },
+    "hard_switch": false,
+    "disabled_rewards": [],
+    "cpg_residual": true,
+    "cpg_candidate": "tracking",
+    "cpg_residual_scale": 0.2,
+    "randomize": true
+  },
+  "scale_override": null
+}

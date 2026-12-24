@@ -1,0 +1,236 @@
+{
+  "E1-flat-cpg-800k-v2": {
+    "success": {
+      "per_seed": {
+        "0": 1.0
+      },
+      "n": 1,
+      "mean": 1.0,
+      "std": null
+    },
+    "fell": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    },
+    "duration_s": {
+      "per_seed": {
+        "0": 20.0
+      },
+      "n": 1,
+      "mean": 20.0,
+      "std": null
+    },
+    "distance_m": {
+      "per_seed": {
+        "0": 10.227423210039778
+      },
+      "n": 1,
+      "mean": 10.227423210039778,
+      "std": null
+    },
+    "steady_samples": {
+      "per_seed": {
+        "0": 850.0
+      },
+      "n": 1,
+      "mean": 850.0,
+      "std": null
+    },
+    "speed_mae_m_s": {
+      "per_seed": {
+        "0": 0.07658918930986716
+      },
+      "n": 1,
+      "mean": 0.07658918930986716,
+      "std": null
+    },
+    "speed_accuracy": {
+      "per_seed": {
+        "0": 0.8468216213802655
+      },
+      "n": 1,
+      "mean": 0.8468216213802655,
+      "std": null
+    },
+    "flat_walk_success": {
+      "per_seed": {
+        "0": 1.0
+      },
+      "n": 1,
+      "mean": 1.0,
+      "std": null
+    },
+    "time_limit": {
+      "per_seed": {
+        "0": 1.0
+      },
+      "n": 1,
+      "mean": 1.0,
+      "std": null
+    },
+    "low_height": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    },
+    "excessive_tilt": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    },
+    "nonfoot_contact": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    },
+    "min_height_m": {
+      "per_seed": {
+        "0": 0.290136623151461
+      },
+      "n": 1,
+      "mean": 0.290136623151461,
+      "std": null
+    },
+    "final_roll_rad": {
+      "per_seed": {
+        "0": -0.05927829111751064
+      },
+      "n": 1,
+      "mean": -0.05927829111751064,
+      "std": null
+    },
+    "final_pitch_rad": {
+      "per_seed": {
+        "0": 0.09403456955690052
+      },
+      "n": 1,
+      "mean": 0.09403456955690052,
+      "std": null
+    },
+    "residual_change_sq": {
+      "per_seed": {
+        "0": 0.01256606673654457
+      },
+      "n": 1,
+      "mean": 0.01256606673654457,
+      "std": null
+    },
+    "target_change_sq_rad2": {
+      "per_seed": {
+        "0": 0.013637007382234828
+      },
+      "n": 1,
+      "mean": 0.013637007382234828,
+      "std": null
+    },
+    "max_abs_roll_rad": {
+      "per_seed": {
+        "0": 0.11220853630769789
+      },
+      "n": 1,
+      "mean": 0.11220853630769789,
+      "std": null
+    },
+    "roll_rms_rad": {
+      "per_seed": {
+        "0": 0.06816830601850993
+      },
+      "n": 1,
+      "mean": 0.06816830601850993,
+      "std": null
+    },
+    "max_abs_pitch_rad": {
+      "per_seed": {
+        "0": 0.09662956563240462
+      },
+      "n": 1,
+      "mean": 0.09662956563240462,
+      "std": null
+    },
+    "pitch_rms_rad": {
+      "per_seed": {
+        "0": 0.05172817456808913
+      },
+      "n": 1,
+      "mean": 0.05172817456808913,
+      "std": null
+    },
+    "pitch_relative_to_slope_rms_rad": {
+      "per_seed": {
+        "0": 0.05172817456808913
+      },
+      "n": 1,
+      "mean": 0.05172817456808913,
+      "std": null
+    },
+    "specific_energy_j_kg_m": {
+      "per_seed": {
+        "0": 10.867967834855277
+      },
+      "n": 1,
+      "mean": 10.867967834855277,
+      "std": null
+    },
+    "max_abs_lateral_m": {
+      "per_seed": {
+        "0": 5.032046607535321
+      },
+      "n": 1,
+      "mean": 5.032046607535321,
+      "std": null
+    },
+    "lateral_rms_m": {
+      "per_seed": {
+        "0": 2.794847231058268
+      },
+      "n": 1,
+      "mean": 2.794847231058268,
+      "std": null
+    },
+    "hard_limit_fraction": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    },
+    "soft_limit_hip_fraction": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    },
+    "soft_limit_thigh_fraction": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    },
+    "soft_limit_calf_fraction": {
+      "per_seed": {
+        "0": 0.0
+      },
+      "n": 1,
+      "mean": 0.0,
+      "std": null
+    }
+  }
+}

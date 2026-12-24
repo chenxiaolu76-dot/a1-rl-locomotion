@@ -1,0 +1,88 @@
+{
+  "experiment": "E2-no-energy-cpg-800k-v2",
+  "config_file": "configs/e2_no_energy_cpg_800k_v2.json",
+  "run_dir": "runs/E2-no-energy-cpg-800k-v2-s2",
+  "seed": 2,
+  "requested_steps": 800000,
+  "n_envs": 8,
+  "smoke": false,
+  "env": {
+    "slope_deg": 0.0,
+    "flat_probability": 0.5,
+    "reward_schedule": {
+      "mode": "staged",
+      "clock": "run",
+      "stage_b": 160000,
+      "stage_c": 500000,
+      "ramp": 20000
+    },
+    "hard_switch": false,
+    "disabled_rewards": [
+      "energy"
+    ],
+    "cpg_residual": true,
+    "cpg_candidate": "tracking",
+    "cpg_residual_scale": 0.2
+  },
+  "ppo": {
+    "learning_rate": 0.0003,
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.001,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "normalize_advantage": true,
+    "target_kl": null,
+    "policy_kwargs": {
+      "net_arch": [
+        256,
+        256
+      ],
+      "log_std_init": -1.5
+    },
+    "start_steps": 0
+  },
+  "parent": null,
+  "course_start_steps": null,
+  "initial_counters": {
+    "global": 0,
+    "run": 0,
+    "curriculum": null
+  },
+  "schedule_interval": 1024,
+  "rollout_size": 16384,
+  "planned_steps": 802816,
+  "early_stop": false,
+  "eval_every": 50000,
+  "eval_episodes": 5,
+  "reward_ablation": {
+    "hard_switch": false,
+    "disabled_rewards": [
+      "energy"
+    ]
+  },
+  "source_sha256": {
+    "a1_robot.py": "2ca6b2ca0e4bea52809bde679d723693f27bf81c0cbdfb0535a5cbf294ab6226",
+    "a1_env.py": "98a551c994b9ad75576188002cc341cc96a938ed2733d4e686b8f6280bf774b2",
+    "terrain.py": "b5fa80804c61bd1faac3e6a72fadc0c0faa57d4aa55fd18a4beabbe8c8dbe8cb",
+    "rewards.py": "19cc3f09d54796ede6c8ca45774be415959e691bd9f52b6538751cc34e680376",
+    "cpg_core.py": "19dfca3e69a57d07595d93f7cf5380393220c7594539a68e71e09e27b4cfbd10",
+    "train.py": "a735336dc3e6a633eb8fae8569fccb34bf387649cb9fff571f20b8738028671d",
+    "experiment.py": "610358f39f9dcc52e1816c7e11e710ef04ab544e94fb39ed7dea67cb614de9d1",
+    "evaluate.py": "b2a02c2bd361f65c2da43584d7b161239230b0dad33af50552f69ac2c2faea28",
+    "assets/a1.urdf": "f2ad2293b13de4b198ee13acc1c0e88846dd2249b833703c93998ea59de6e428"
+  },
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.6.0+cpu",
+    "gymnasium": "1.1.1",
+    "sb3": "2.6.0",
+    "numpy": "2.4.6",
+    "pybullet_api": 202010061
+  },
+  "resume": null
+}

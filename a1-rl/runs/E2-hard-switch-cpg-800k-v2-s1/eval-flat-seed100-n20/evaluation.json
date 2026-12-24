@@ -1,0 +1,23 @@
+{
+  "model_sha256": "86e51f4a49277207a01ff89aa2769c413c159748f049e7a2cb28e5a750f24bfe",
+  "seed": 100,
+  "episodes": 20,
+  "settings": {
+    "slope_deg": 0.0,
+    "flat_probability": 0.0,
+    "reward_schedule": {
+      "mode": "staged",
+      "clock": "run",
+      "stage_b": 160000,
+      "stage_c": 500000,
+      "ramp": 20000
+    },
+    "hard_switch": true,
+    "disabled_rewards": [],
+    "cpg_residual": true,
+    "cpg_candidate": "tracking",
+    "cpg_residual_scale": 0.2,
+    "randomize": true
+  },
+  "scale_override": null
+}

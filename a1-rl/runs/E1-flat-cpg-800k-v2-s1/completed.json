@@ -1,0 +1,9 @@
+{
+  "global": 802816,
+  "run": 802816,
+  "curriculum": null,
+  "training_seconds": 501.68263494223356,
+  "validation_seconds": 64.82934674620628,
+  "stopped_early": false,
+  "model_sha256": "b286a2e33b32230144c93992b6c73223cddf55d28cd60a7971417cb5d0f41871"
+}

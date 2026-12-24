@@ -1,0 +1,21 @@
+{
+  "model_sha256": "cc9debc7a01712cd89111fec2255d469100b3f30799b13eaef78a98690c0e64c",
+  "seed": 200,
+  "episodes": 5,
+  "settings": {
+    "slope_deg": 1.0,
+    "flat_probability": 0.0,
+    "schedule": [
+      800000,
+      2500000,
+      100000
+    ],
+    "hard_switch": false,
+    "disabled_rewards": [],
+    "cpg_residual": true,
+    "cpg_candidate": "tracking",
+    "cpg_residual_scale": 0.2,
+    "randomize": true
+  },
+  "scale_override": null
+}

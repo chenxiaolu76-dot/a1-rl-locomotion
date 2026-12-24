@@ -1,0 +1,30 @@
+{
+  "experiment": "E4-debug-slope4-from-e1-v2",
+  "steps": 49152,
+  "n_envs": 8,
+  "seed": 0,
+  "slope": 4.0,
+  "flat_prob": 0.5,
+  "eval_every": 16384,
+  "eval_episodes": 5,
+  "cpg_residual": true,
+  "cpg_candidate": "tracking",
+  "cpg_residual_scale": 0.2,
+  "ppo": {
+    "learning_rate": 0.0001
+  },
+  "reward_schedule": {
+    "mode": "fixed",
+    "weights": {
+      "velocity": 1.0,
+      "alive": 0.5,
+      "fall": 1.0,
+      "orientation": 0.3,
+      "height": 0.1,
+      "feet": 0.1,
+      "smooth": 0.01,
+      "energy": 0.0001
+    }
+  },
+  "require_parent": true
+}

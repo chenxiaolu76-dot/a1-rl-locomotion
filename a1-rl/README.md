@@ -1,6 +1,6 @@
 # A1 仿真控制 · 第三版实验入口
 
-第三版工程使用 `-v2` 标识第二轮实验。旧 E2 仅作预实验，原先的 80 万步预算未覆盖能耗阶段。新版配置与输出目录独立，尚未完成正式训练。以下命令均从 `a1-rl/` 运行。依赖见下文的安装说明。
+第三版工程使用 `-v2` 标识第二轮实验。旧 E2 仅作预实验，原先的 80 万步预算未覆盖能耗阶段。新版平地三种子消融、坡度课程和最终复测已完成。见[实验结果与回放](../results/README.md)。现有训练与评估目录保留作归档，重新实验请改用新目录。以下命令均从 `a1-rl/` 运行。依赖见下文的安装说明。
 
 ## 服务器检查（不会训练）
 
@@ -58,12 +58,12 @@ E4 每级继承上一坡度模型，默认仅到 3°。E5 复用或补跑 E4 的
 
 平地 `success` 仍是 20 秒未摔倒。新增 `flat_walk_success` 同时要求前进 ≥8 m、稳态速度精度 ≥80%，另看横向偏移判断直行。各摔倒原因可同时出现。动作变化取每个控制周期相邻向量差的平方和，再对时间平均。残差动作指标仅适用于残差策略，关节目标指标可跨策略比较。少于两步留空。跨种子汇总以每个模型的有效回合均值为单位计算样本标准差，只有一个种子时标准差留空。
 
-## 当前结果（seed 0）
+## 历史基线（seed 0）
 
 - E0 CPG 基线：20 回合成功率 0.95，速度精度约 0.835，详见 `reports/E0-eval-summary.json`。
 - E1 纯 PPO（`runs/E1-flat-s0`）：失败，最终验证速度精度约 0.0005，策略停在原地。
 - E1 CPG 残差 PPO（`runs/E1-flat-cpg-s0`）：在 5 万步验证达到精度 0.833、成功率 1.0，连续三次达标后于 15 万步早停；20 回合正式评估成功率 1.0、速度精度 0.820、平均距离 9.35 m、比能耗 11.75 J/(kg·m)。
-- 平地模型直接测 3° 斜坡时 5 回合全部摔倒，建议先诊断再决定是否调整步态。
+- 平地模型直接测 3° 斜坡时 5 回合全部摔倒，新版迁移结果见[记录 15–16](../results/实验结果记录.md#r15)。
 
 ## 安装与运行
 
@@ -81,9 +81,9 @@ python -m unittest discover -s tests -v
 
 查看站立画面可以运行 `python stand_test.py --gui --seconds 30`。默认使用无图形模式。结果写入 `reports/stand/` 和 `reports/pd_calibration.json`。可用 `--output` 或 `--out` 指定输出位置。
 
-本机环境路径为 `E:\\Anaconda\\envs\\a1-rl`。也可以用 `conda run --no-capture-output -n a1-rl python stand_test.py` 运行。
+也可以用 `conda run --no-capture-output -n a1-rl python stand_test.py` 运行。
 
-绘图使用 Matplotlib。当前机器的 `a1-rl` 环境中 Matplotlib 3.11.2 与 NumPy 2.4.6 组合在 `canvas.draw()` / `savefig()` 时会异常退出，`requirements-rl.txt` 已固定 `matplotlib==3.10.6`。若已有环境仍然崩溃，请重装匹配版本，或临时使用 base 环境运行 `plot_metrics.py`：`E:\\Anaconda\\python.exe plot_metrics.py --run-dir <run_dir>`。
+绘图使用 Matplotlib，建议安装 `requirements-rl.txt` 指定的版本。
 
 ## 模型来源与处理
 

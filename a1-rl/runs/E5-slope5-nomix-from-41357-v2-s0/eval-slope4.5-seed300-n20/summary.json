@@ -1,0 +1,157 @@
+{
+  "success": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "fell": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "duration_s": {
+    "mean": 24.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "distance_m": {
+    "mean": 7.694791523019683,
+    "std": 0.04870863707218497,
+    "n": 20
+  },
+  "steady_samples": {
+    "mean": 1050.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "speed_mae_m_s": {
+    "mean": 0.17445780124076088,
+    "std": 0.002330302325770979,
+    "n": 20
+  },
+  "speed_accuracy": {
+    "mean": 0.6510843975184782,
+    "std": 0.004660604651541957,
+    "n": 20
+  },
+  "flat_walk_success": {
+    "mean": null,
+    "std": null,
+    "n": 0
+  },
+  "time_limit": {
+    "mean": 1.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "low_height": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "excessive_tilt": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "nonfoot_contact": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "min_height_m": {
+    "mean": 0.29025828733258424,
+    "std": 0.0002866363486014719,
+    "n": 20
+  },
+  "final_roll_rad": {
+    "mean": -0.13024651111504512,
+    "std": 0.005056826005689823,
+    "n": 20
+  },
+  "final_pitch_rad": {
+    "mean": 0.01609684538850413,
+    "std": 0.0027235783702009475,
+    "n": 20
+  },
+  "residual_change_sq": {
+    "mean": 0.01195793652544146,
+    "std": 6.0350093492494565e-05,
+    "n": 20
+  },
+  "target_change_sq_rad2": {
+    "mean": 0.013494077795112119,
+    "std": 3.653216055395551e-06,
+    "n": 20
+  },
+  "max_abs_roll_rad": {
+    "mean": 0.18351222276601417,
+    "std": 0.0015013019778228958,
+    "n": 20
+  },
+  "roll_rms_rad": {
+    "mean": 0.09200968975977465,
+    "std": 0.0008071442496566765,
+    "n": 20
+  },
+  "max_abs_pitch_rad": {
+    "mean": 0.16891633849114476,
+    "std": 0.0018133802450952098,
+    "n": 20
+  },
+  "pitch_rms_rad": {
+    "mean": 0.08641279918359121,
+    "std": 0.00041613809530521406,
+    "n": 20
+  },
+  "pitch_relative_to_slope_rms_rad": {
+    "mean": 0.05253200463587987,
+    "std": 0.00012114000396934063,
+    "n": 20
+  },
+  "specific_energy_j_kg_m": {
+    "mean": 15.323576681890472,
+    "std": 0.09401853869172366,
+    "n": 20
+  },
+  "max_abs_lateral_m": {
+    "mean": 5.251451456999454,
+    "std": 0.14457168852116625,
+    "n": 20
+  },
+  "lateral_rms_m": {
+    "mean": 2.744471958415536,
+    "std": 0.10980584099393709,
+    "n": 20
+  },
+  "hard_limit_fraction": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "soft_limit_hip_fraction": {
+    "mean": 0.0,
+    "std": 0.0,
+    "n": 20
+  },
+  "soft_limit_thigh_fraction": {
+    "mean": 7.291666666666669e-05,
+    "std": 7.632240594427569e-05,
+    "n": 20
+  },
+  "soft_limit_calf_fraction": {
+    "mean": 0.0005979166666666667,
+    "std": 0.00015190974832915397,
+    "n": 20
+  },
+  "outcome_counts": {
+    "success": 0,
+    "timeout": 20,
+    "fall": 0
+  },
+  "fraction_of_falls_by_cause": {
+    "low_height": null,
+    "excessive_tilt": null,
+    "nonfoot_contact": null
+  }
+}
