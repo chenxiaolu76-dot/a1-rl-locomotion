@@ -27,6 +27,11 @@ def evaluate_policy(model, settings, episodes, seed):
     results = []
     try:
         for episode in range(episodes):
+            # Stateful policies (for example the E0 CPG) restart their phase
+            # at the beginning of every episode. PPO has no reset method.
+            reset = getattr(model, "reset", None)
+            if callable(reset):
+                reset()
             obs, _ = env.reset(seed=seed + episode)
             samples = []
             while True:

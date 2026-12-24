@@ -1,6 +1,6 @@
 # 四足机器人 PPO 课程学习 · 平地—斜坡行走控制
 
-> 实现进度见 [a1-rl/README.md](a1-rl/README.md)。目前已实现 A1 站立控制、Gymnasium 环境、PPO 训练、评估与视频导出，已完成冒烟测试。正式行走训练和 CPG 对比仍待完成。下文保留原方案约定。
+> 实现进度见 [a1-rl/README.md](a1-rl/README.md)。目前已实现 A1 站立控制、Gymnasium 环境、PPO 训练、评估与视频导出、E0 CPG 基线、E2 奖励消融开关和课程实验配置，已完成冒烟测试。正式行走训练数据仍待运行。下文保留原方案约定。
 
 基于 **PPO + 课程学习** 的四足机器人行走控制仿真项目：在 PyBullet 中用 Unitree A1 学习平地匀速直行（0.50 m/s），再通过坡度课程迁移到 0° → 3° → 5° → 8° 斜坡。
 
@@ -15,11 +15,12 @@
 |---|---|
 | 方案设计（状态/动作/奖励/课程/指标） | ✅ 定稿 |
 | 实现路线拆解（本机前半段 / 换机后半段） | ✅ 定稿 |
-| 仿真环境与训练代码 | ⬜ 待搭 |
-| 平地 / 斜坡实验数据 | ⬜ 待跑 |
+| 仿真环境、PPO 训练与 CPG 基线代码 | ✅ 已完成并通过冒烟测试 |
+| 平地 E0/E1 数据 | ✅ 已跑出（见 a1-rl/README.md） |
+| E2/E4/E5 与斜坡正式实验数据 | ⬜ 待跑 |
 | 课程论文报告 | ⬜ 待写 |
 
-详细设计见 [docs/方案设计.md](docs/方案设计.md)，施工顺序见 [实现思路.md](实现思路.md)。
+详细设计见 [方案设计.md](方案设计.md)，施工顺序见 [实现思路.md](实现思路.md)。
 
 ---
 
@@ -28,7 +29,7 @@
 | 项 | 设定 |
 |---|---|
 | 仿真平台 | PyBullet（`DIRECT` 模式训练，GUI 仅录制） |
-| 机器人 | Unitree A1，12 自由度，12 kg，关节峰值 33.5 N·m / 21 rad/s |
+| 机器人 | Unitree A1，12 自由度，标称 12 kg（URDF 实际质量 13.741 kg），关节峰值 33.5 N·m / 21 rad/s |
 | 算法 | PPO（Stable-Baselines3，`MlpPolicy` 256×256） |
 | 控制架构 | 高层 PPO 输出 12 维关节目标偏移 → 低层 PD 转力矩 → 力矩裁剪 |
 | 控制频率 | 策略 50 Hz（0.02 s）；物理步长 1/250 s，每周期 5 子步 |
@@ -59,45 +60,60 @@ graph LR
 
 ## 快速开始
 
-> 以下命令是本项目约定的接口，代码落地后按此实现。**代码与资产必须放在纯 ASCII 路径**（如 `D:\workspace\a1-rl`），中文路径会导致 PyBullet 报 `Error opening file`。
+> 以下命令均在 `a1-rl/` 目录下执行。当前环境使用 Conda（`a1-rl` 环境）；代码与资产建议放在纯 ASCII 路径，含中文路径时 URDF 会临时复制到 ASCII 临时目录后再加载。
 
 ### 1. 环境
 
-```bash
-python -m venv .venv
-pip install -r requirements.txt
+```powershell
+conda env create -f environment.yml
+conda activate a1-rl
+python -m pip install "torch==2.6.0+cpu" --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-rl.txt
 ```
 
-锁定版本：`python 3.10` · `pybullet` · `gymnasium 1.4.0` · `stable-baselines3 2.9.2` · `torch 2.14.1+cpu` · `numpy` · `matplotlib` · `pandas` · `tensorboard` · `imageio[ffmpeg]`
+本机实测版本：Python 3.11.18 · PyBullet 3.2.5 · Gymnasium 1.1.1 · Stable-Baselines3 2.6.0 · Torch 2.6.0+cpu · NumPy 2.4.6。绘图依赖与版本兼容性见 [a1-rl/README.md](a1-rl/README.md)。
 
 ### 2. 自检
 
-```bash
-python env/a1_env.py --selftest     # 观测 45 维、动作 12 维、三种地形加载、站立 30 s
-python env/terrain.py --verify 5    # 射线反算实测坡度，校验名义 5°
+```powershell
+python -m unittest discover -s tests -v
+python terrain.py --angle 5    # 射线反算实测坡度，校验名义 5°
+python stand_test.py --seconds 30
 ```
 
-### 3. 冒烟训练（无独显可跑，5 分钟级）
+### 3. 冒烟训练（无独显可跑，分钟级）
 
-```bash
-python train.py --smoke --config configs/e1_flat.json --seed 0
+```powershell
+python train.py --smoke --seed 0 --run-dir runs/smoke-local
 ```
 
 通过标准：跑通 + 存盘 + `evaluate.py` 能加载 + `record.py` 能出 mp4。
 
 ### 4. 正式训练与评估
 
-```bash
-python train.py --config configs/e1_flat.json --steps 4000000 --seed 0
-python evaluate.py --model runs/E1-flat-s0/model.zip --episodes 20 --seed 0
-python record.py --model runs/E1-flat-s0/model.zip --terrain slope --angle 5 --out reports/vid_E4_slope5.mp4
+```powershell
+python train.py --config configs/e1_flat_cpg.json --seed 0 --run-dir runs/E1-flat-cpg-s0
+python evaluate.py --model runs/E1-flat-cpg-s0/model.zip --episodes 20 --seed 100
+python record.py --model runs/E1-flat-cpg-s0/model.zip --slope 5 --seconds 10 --out reports/vid_E1_flat.mp4
 ```
 
 ### 5. 传统控制基线（对照组）
 
-```bash
-python baselines/cpg.py --eval --out reports/E0-eval.csv
+```powershell
+python baselines/cpg.py --eval --episodes 20 --seed 100 --out reports/E0-eval.csv
+python baselines/cpg.py --tune --tune-episodes 3 --out reports/E0-eval.csv
 ```
+
+### 6. 奖励消融、课程迁移与批量入口
+
+```powershell
+python train.py --config configs/e2_no_smooth.json --seed 0 --run-dir runs/E2-no-smooth-s0
+python train.py --config configs/e2_no_energy.json --seed 0 --run-dir runs/E2-no-energy-s0
+python train.py --config configs/e2_hard_switch.json --seed 0 --run-dir runs/E2-hard-switch-s0
+python run_experiments.py --suite all --dry-run
+```
+
+E3 零样本坡度评估、E4 课程迁移和 E5 混合采样对照的完整命令由 `run_experiments.py` 生成，也可直接参考 [a1-rl/README.md](a1-rl/README.md)。
 
 ---
 
@@ -106,19 +122,19 @@ python baselines/cpg.py --eval --out reports/E0-eval.csv
 ```
 a1-rl/
   assets/a1.urdf          # A1 模型（足端简化碰撞体）
-  env/a1_env.py           # Gymnasium 环境：45 维观测 / 12 维动作
-  env/terrain.py          # 平地 / 斜坡 / 台阶 + 坡度实测校验
-  env/rewards.py          # 8 项分项奖励
-  env/pd.py               # PD 力矩 + 硬限裁剪
+  a1_env.py               # Gymnasium 环境：45 维观测 / 12 维动作
+  a1_robot.py             # URDF 加载、PD 力矩、硬限裁剪
+  terrain.py              # 平地 / 斜坡 + 坡度实测校验
+  rewards.py              # 8 项分项奖励与阶段权重
   train.py                # 阶段调度 + 线性 ramp + PPO + early stop
   evaluate.py             # 6 类指标 + 力矩饱和率
   record.py               # mp4 录制
   baselines/cpg.py        # E0 正弦 trot 基线
-  configs/                # 每实验一份 json
+  configs/                # E1/E2/E4/E5 实验 json
+  run_experiments.py      # E0–E5 批量命令入口（支持 --dry-run）
   runs/                   # 训练输出（不入版本库）
   reports/                # 指标表、图表、视频
-  pd_table.json           # 标定后的 q_stand / z0 / PD 增益
-  CHECKSUMS.txt           # 源码与模型哈希
+  reports/pd_calibration.json  # 标定结果
 ```
 
 文档与交付物（报告、图表、最终打包）放在课程目录侧，代码侧只放可运行工程。
@@ -130,9 +146,9 @@ a1-rl/
 | 模块 | 要点 |
 |---|---|
 | 状态 45 维 | 线速度 3（机体系）+ 角速度 3 + **投影重力** 3 + 关节角 12 + 关节角速度 12 + 上一动作 12 |
-| 动作 12 维 | `tanh` 后按关节缩放：髋 0.5 / 大腿 0.8 / 小腿 1.0 rad，与 `q_stand` 合成后限位 |
-| PD | 髋 40/0.8、大腿 50/1.0、小腿 60/1.2（待标定），硬限 ±33.5 N·m，软限 20/20/25 N·m |
-| 奖励 | 速度跟踪、生存、姿态、基座高度、足端摆动、能耗、平滑、摔倒终止（−100） |
+| 动作 12 维 | 高斯策略输出裁剪到 `[-1,1]` 后按关节缩放：髋 0.5 / 大腿 0.8 / 小腿 1.0 rad，与 `q_stand` 合成后限位 |
+| PD | 髋 40/0.8、大腿 50/1.0、小腿 60/1.2（标定结果见 `reports/pd_calibration.json`），硬限 ±33.5 N·m，软限 20/20/25 N·m |
+| 奖励 | 非负归一化速度跟踪、生存、姿态、基座高度、足端摆动、能耗、平滑、摔倒终止（−100） |
 | 分阶段 | A（0–80 万步）走起来 → B（80–250 万）走稳 → C（250–400 万）经济性；权重 10 万步**线性 ramp** |
 | 课程 | 0° → 3° → 5° → 8°；每级 20 万步；**平地 50% + 当前坡度 50% 混合采样**防遗忘 |
 | 任务定义 | 平地 1000 步不摔；斜坡走完 **8 m** 且不摔（1200 步上限） |
@@ -150,6 +166,8 @@ a1-rl/
 | E4 | 课程迁移 0→3→5→8 | 60 万步 | 迁移后成功率、视频 |
 | E5 | 迁移前后 + 混合采样消融 | 20 万步 + 评估 | 量化「是否遗忘平地」 |
 | E6 | 坡度感知 1 维消融（可选） | 20 万步 | 本体状态是否足够 |
+
+E0、E2–E5 的代码、配置和批量命令入口已补齐；正式训练数据仍需运行后回填。E6 为可选扩展，暂未实现。
 
 ---
 
@@ -172,8 +190,8 @@ a1-rl/
 1. **seed 固定为 0/1/2**，三个 seed 都跑；单模型重复评估不算三个 seed。
 2. 每次实验独立目录 `runs/<实验编号>-<内容>-s<seed>/`，内含 `config.json` + TensorBoard + 模型 + `eval.csv`。
 3. 所有 run（含失败、中断）都保留，不删除。
-4. 源码与模型写入 `CHECKSUMS.txt`，评测结果与代码版本绑定。
-5. 路径纯 ASCII；版本锁定在 `requirements.txt`。
+4. 源码哈希与版本信息写入每次训练的 `config.json`，评测结果与代码版本绑定。
+5. 代码与资产建议放在纯 ASCII 路径；版本锁定见 `a1-rl/environment.yml` 与 `a1-rl/requirements-rl.txt`。
 
 ---
 
@@ -181,7 +199,7 @@ a1-rl/
 
 | 文档 | 内容 |
 |---|---|
-| [docs/方案设计.md](docs/方案设计.md) | 完整方案设计：状态/动作/奖励/课程/指标/实验/报告结构 |
+| [方案设计.md](方案设计.md) | 完整方案设计：状态/动作/奖励/课程/指标/实验/报告结构 |
 | [实现思路.md](实现思路.md) | 施工路线：本机前半段 / 换机后半段，逐项标注是否需独显 |
 
 ---

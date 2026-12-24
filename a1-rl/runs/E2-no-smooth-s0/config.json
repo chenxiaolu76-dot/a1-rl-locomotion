@@ -1,0 +1,63 @@
+{
+  "experiment": "E2-no-smooth",
+  "config_file": "E:\\\u8bfe\u7a0b\u6587\u4ef6\\\u673a\u5668\u4eba\u63a7\u5236\\\u53cc\u4eba\u9879\u76ee\\a1-rl\\configs\\e2_no_smooth.json",
+  "run_dir": "E:\\\u8bfe\u7a0b\u6587\u4ef6\\\u673a\u5668\u4eba\u63a7\u5236\\\u53cc\u4eba\u9879\u76ee\\a1-rl\\runs\\E2-no-smooth-s0",
+  "seed": 0,
+  "requested_steps": 800000,
+  "n_envs": 8,
+  "smoke": false,
+  "env": {
+    "slope_deg": 0.0,
+    "flat_probability": 0.5,
+    "schedule": [
+      800000,
+      2500000,
+      100000
+    ],
+    "hard_switch": false,
+    "disabled_rewards": [
+      "smooth"
+    ],
+    "cpg_residual": true,
+    "cpg_candidate": "tracking",
+    "cpg_residual_scale": 0.2
+  },
+  "eval_every": 50000,
+  "eval_episodes": 5,
+  "reward_ablation": {
+    "hard_switch": false,
+    "disabled_rewards": [
+      "smooth"
+    ]
+  },
+  "source_sha256": {
+    "a1_robot.py": "532ef12f0c67c2f9741d079515666fd775571dda3e65ecbfc2329fb6f3143a13",
+    "a1_env.py": "47349941c2dad68ffb366d8e8941d23a130546a56a2e5a8313a4eea7d010bdd5",
+    "terrain.py": "b5fa80804c61bd1faac3e6a72fadc0c0faa57d4aa55fd18a4beabbe8c8dbe8cb",
+    "rewards.py": "3dcb2c2e9a2aa8fd7c96cc0001cf2e7a78fb869fe32231a34168c449f23bf48f",
+    "cpg_core.py": "19dfca3e69a57d07595d93f7cf5380393220c7594539a68e71e09e27b4cfbd10",
+    "train.py": "887e04fc052bb6e20f5aef161d1aed35e0728a334bf1c25209182a645566df8e",
+    "evaluate.py": "ae747a119dd71fbdf2194c245110ce0c6e9a0f198b4e004e3b77e257c484e2ef",
+    "assets/a1.urdf": "f2ad2293b13de4b198ee13acc1c0e88846dd2249b833703c93998ea59de6e428"
+  },
+  "versions": {
+    "python": "3.11.18",
+    "torch": "2.6.0+cpu",
+    "gymnasium": "1.1.1",
+    "sb3": "2.6.0",
+    "numpy": "2.4.6",
+    "pybullet_api": 202010061
+  },
+  "resume": null,
+  "ppo": {
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.001,
+    "start_steps": 0
+  }
+}

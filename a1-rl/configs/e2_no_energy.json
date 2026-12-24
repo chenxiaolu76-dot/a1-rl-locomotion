@@ -1,0 +1,21 @@
+{
+  "experiment": "E2-no-energy",
+  "steps": 800000,
+  "n_envs": 8,
+  "seed": 0,
+  "slope": 0.0,
+  "flat_prob": 0.5,
+  "eval_every": 50000,
+  "eval_episodes": 5,
+  "no_early_stop": true,
+  "hard_switch": false,
+  "no_smooth": false,
+  "no_energy": true,
+  "cpg_residual": true,
+  "cpg_candidate": "tracking",
+  "cpg_residual_scale": 0.2,
+  "ppo": {
+    "ent_coef": 0.001,
+    "policy_kwargs": {"log_std_init": -1.5}
+  }
+}

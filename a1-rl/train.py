@@ -27,7 +27,7 @@ SMOKE_SCHEDULE = (800, 2500, 400)
 
 
 def source_hashes():
-    names = ("a1_robot.py", "a1_env.py", "terrain.py", "rewards.py",
+    names = ("a1_robot.py", "a1_env.py", "terrain.py", "rewards.py", "cpg_core.py",
              "train.py", "evaluate.py", "assets/a1.urdf")
     return {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in names}
 
@@ -124,6 +124,8 @@ class TrainingLog(BaseCallback):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, help="Optional JSON experiment config; CLI flags override it")
+    parser.add_argument("--dry-run", action="store_true", help="Print the resolved config and exit without training")
     parser.add_argument("--smoke", action="store_true", help="Short integration test with compressed reward schedule")
     parser.add_argument("--steps", type=int, help="Additional environment steps")
     parser.add_argument("--n-envs", type=int)
@@ -135,31 +137,72 @@ def main():
     parser.add_argument("--eval-every", type=int, help="Validation interval in steps, 0 disables")
     parser.add_argument("--eval-episodes", type=int, default=5)
     parser.add_argument("--no-early-stop", action="store_true")
+    parser.add_argument("--hard-switch", action="store_true", help="Use hard stage switches instead of linear ramps")
+    parser.add_argument("--no-smooth", action="store_true", help="Disable the smoothness reward term (E2)")
+    parser.add_argument("--no-energy", action="store_true", help="Disable the energy reward term (E2)")
+    parser.add_argument("--disable-reward", action="append", choices=("smooth", "energy"),
+                        dest="disabled_rewards", default=None,
+                        help="Disable a reward term; may be repeated (E2)")
+    parser.add_argument("--cpg-residual", action="store_true",
+                        help="Use the E0 CPG as a gait prior and let PPO learn a residual")
+    parser.add_argument("--cpg-candidate", choices=("slow", "tracking", "fast"), default="tracking")
+    parser.add_argument("--cpg-residual-scale", type=float, default=0.25)
+
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--config", type=Path)
+    known, _ = pre.parse_known_args()
+    loaded = {}
+    ppo_overrides = {}
+    if known.config:
+        loaded = json.loads(known.config.read_text(encoding="utf-8"))
+        ppo_overrides = dict(loaded.get("ppo", {}))
+        allowed = {action.dest for action in parser._actions} - {"config"}
+        parser.set_defaults(**{key: value for key, value in loaded.items() if key in allowed})
     args = parser.parse_args()
+
     steps = args.steps if args.steps is not None else (4096 if args.smoke else 4_000_000)
     n_envs = args.n_envs if args.n_envs is not None else (1 if args.smoke else 8)
     if steps <= 0 or n_envs <= 0 or not -20 <= args.slope <= 20 or not 0 <= args.flat_prob <= 1:
         parser.error("Invalid steps, number of environments, slope or flat probability")
+    if args.cpg_residual_scale < 0:
+        parser.error("--cpg-residual-scale must be non-negative")
     if args.smoke and args.resume:
         parser.error("--smoke cannot be combined with --resume")
     eval_interval = args.eval_every if args.eval_every is not None else (0 if args.smoke else 50_000)
     if eval_interval < 0 or args.eval_episodes < 1:
         parser.error("Invalid validation interval or episode count")
+    disabled_rewards = set(args.disabled_rewards or ())
+    if args.no_smooth:
+        disabled_rewards.add("smooth")
+    if args.no_energy:
+        disabled_rewards.add("energy")
     torch.set_num_threads(1)
     schedule = SMOKE_SCHEDULE if args.smoke else FULL_SCHEDULE
     settings = {"slope_deg": args.slope, "flat_probability": args.flat_prob,
-                "schedule": list(schedule)}
+                "schedule": list(schedule), "hard_switch": args.hard_switch,
+                "disabled_rewards": sorted(disabled_rewards),
+                "cpg_residual": args.cpg_residual,
+                "cpg_candidate": args.cpg_candidate,
+                "cpg_residual_scale": args.cpg_residual_scale}
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     run_dir = args.run_dir or ROOT / "runs" / f"{'smoke' if args.smoke else 'ppo'}-s{args.seed}-{stamp}"
-    run_dir.mkdir(parents=True, exist_ok=False)
-    config = {"seed": args.seed, "requested_steps": steps, "n_envs": n_envs,
+    config = {"experiment": loaded.get("experiment"),
+              "config_file": str(known.config.resolve()) if known.config else None,
+              "run_dir": str(run_dir.resolve()),
+              "seed": args.seed, "requested_steps": steps, "n_envs": n_envs,
               "smoke": args.smoke, "env": settings,
               "eval_every": eval_interval, "eval_episodes": args.eval_episodes,
+              "reward_ablation": {"hard_switch": args.hard_switch,
+                                  "disabled_rewards": sorted(disabled_rewards)},
               "source_sha256": source_hashes(),
               "versions": {"python": platform.python_version(), "torch": torch.__version__,
                            "gymnasium": gymnasium.__version__, "sb3": stable_baselines3.__version__,
                            "numpy": np.__version__, "pybullet_api": p.getAPIVersion()},
               "resume": str(args.resume.resolve()) if args.resume else None}
+    if args.dry_run:
+        print(json.dumps(config, indent=2))
+        return
+    run_dir.mkdir(parents=True, exist_ok=False)
     (run_dir / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
     factories = [lambda: build_env(settings) for _ in range(n_envs)]
     vec = DummyVecEnv(factories) if n_envs == 1 else SubprocVecEnv(factories, start_method="spawn")
@@ -171,12 +214,21 @@ def main():
             model.lr_schedule = get_schedule_fn(1e-4)
             model.set_random_seed(args.seed)
         else:
-            model = PPO("MlpPolicy", vec, learning_rate=3e-4,
-                        n_steps=128 if args.smoke else 2048,
-                        batch_size=64 if args.smoke else 256,
-                        n_epochs=2 if args.smoke else 10,
-                        gamma=0.99, gae_lambda=0.95, clip_range=0.2, ent_coef=0.005,
-                        policy_kwargs={"net_arch": [256, 256], "log_std_init": -0.7},
+            ppo_kwargs = {
+                "learning_rate": 3e-4,
+                "n_steps": 128 if args.smoke else 2048,
+                "batch_size": 64 if args.smoke else 256,
+                "n_epochs": 2 if args.smoke else 10,
+                "gamma": 0.99, "gae_lambda": 0.95, "clip_range": 0.2, "ent_coef": 0.005,
+                "policy_kwargs": {"net_arch": [256, 256], "log_std_init": -0.7},
+            }
+            if ppo_overrides:
+                policy_kwargs = dict(ppo_kwargs["policy_kwargs"])
+                policy_kwargs.update(ppo_overrides.get("policy_kwargs", {}))
+                ppo_kwargs.update({key: value for key, value in ppo_overrides.items()
+                                   if key != "policy_kwargs"})
+                ppo_kwargs["policy_kwargs"] = policy_kwargs
+            model = PPO("MlpPolicy", vec, **ppo_kwargs,
                         tensorboard_log=str(run_dir / "tensorboard"), seed=args.seed,
                         device="cpu", verbose=0 if args.smoke else 1)
         # Loaded models retain their rollout settings and prior timestep count.

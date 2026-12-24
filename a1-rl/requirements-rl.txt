@@ -2,3 +2,4 @@ gymnasium==1.1.1
 stable-baselines3==2.6.0
 tensorboard==2.20.0
 imageio[ffmpeg]==2.37.0
+matplotlib==3.10.6

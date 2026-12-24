@@ -1,0 +1,110 @@
+{
+  "candidate": "tracking",
+  "params": {
+    "frequency_hz": 2.0,
+    "thigh_amplitude": 0.17,
+    "calf_amplitude": 0.27,
+    "calf_phase_offset": 1.3,
+    "hip_amplitude": 0.0
+  },
+  "episodes": 20,
+  "seed": 100,
+  "slope_deg": 0.0,
+  "metrics": {
+    "success": {
+      "mean": 0.95,
+      "std": 0.223606797749979,
+      "n": 20
+    },
+    "fell": {
+      "mean": 0.05,
+      "std": 0.22360679774997894,
+      "n": 20
+    },
+    "duration_s": {
+      "mean": 19.097,
+      "std": 4.038338767364619,
+      "n": 20
+    },
+    "distance_m": {
+      "mean": 8.594496944684398,
+      "std": 1.9970342392985694,
+      "n": 20
+    },
+    "steady_samples": {
+      "mean": 807.5,
+      "std": 190.06577808748213,
+      "n": 20
+    },
+    "speed_mae_m_s": {
+      "mean": 0.08259436059443588,
+      "std": 0.0012380770902374184,
+      "n": 19
+    },
+    "speed_accuracy": {
+      "mean": 0.8348112788111284,
+      "std": 0.002476154180474835,
+      "n": 19
+    },
+    "max_abs_roll_rad": {
+      "mean": 0.17685502850101112,
+      "std": 0.20703202861928058,
+      "n": 20
+    },
+    "roll_rms_rad": {
+      "mean": 0.08813067817838434,
+      "std": 0.07620610665818642,
+      "n": 20
+    },
+    "max_abs_pitch_rad": {
+      "mean": 0.10960753063481785,
+      "std": 0.043965862744120135,
+      "n": 20
+    },
+    "pitch_rms_rad": {
+      "mean": 0.05795623515250513,
+      "std": 0.031203634266244257,
+      "n": 20
+    },
+    "pitch_relative_to_slope_rms_rad": {
+      "mean": 0.05795623515250513,
+      "std": 0.031203634266244257,
+      "n": 20
+    },
+    "specific_energy_j_kg_m": {
+      "mean": 14.417250888147302,
+      "std": 10.692003864252827,
+      "n": 20
+    },
+    "max_abs_lateral_m": {
+      "mean": 3.6643916472310494,
+      "std": 0.9047145894221402,
+      "n": 20
+    },
+    "lateral_rms_m": {
+      "mean": 1.9685178130490926,
+      "std": 0.49951780035077514,
+      "n": 20
+    },
+    "hard_limit_fraction": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 20
+    },
+    "soft_limit_hip_fraction": {
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 20
+    },
+    "soft_limit_thigh_fraction": {
+      "mean": 0.006645463917525772,
+      "std": 0.012637569806308766,
+      "n": 20
+    },
+    "soft_limit_calf_fraction": {
+      "mean": 0.0035727577319587625,
+      "std": 0.007055721572147278,
+      "n": 20
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "experiment": "E1-flat",
+  "steps": 4000000,
+  "n_envs": 8,
+  "seed": 0,
+  "slope": 0.0,
+  "flat_prob": 0.5,
+  "eval_every": 50000,
+  "eval_episodes": 5,
+  "hard_switch": false,
+  "no_smooth": false,
+  "no_energy": false,
+  "ppo": {
+    "n_steps": 2048,
+    "batch_size": 256,
+    "n_epochs": 10,
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.005,
+    "policy_kwargs": {
+      "net_arch": [256, 256],
+      "log_std_init": -0.7
+    }
+  }
+}

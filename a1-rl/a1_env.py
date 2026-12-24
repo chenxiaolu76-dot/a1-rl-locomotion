@@ -7,6 +7,7 @@ import numpy as np
 import pybullet as p
 
 from a1_robot import A1Robot, DT, POLICY_SUBSTEPS, Q_STAND, TORQUE_LIMIT, create_world
+from cpg_core import CANDIDATES, cpg_targets
 from rewards import compute_reward, stage_weights
 from terrain import set_ground_slope
 
@@ -20,20 +21,33 @@ class A1Env(gym.Env):
     metadata = {"render_modes": ["human"], "render_fps": 50}
 
     def __init__(self, slope_deg=0.0, flat_probability=0.0, target_speed=0.5,
-                 render_mode=None, randomize=True, schedule=(800_000, 2_500_000, 100_000)):
+                 render_mode=None, randomize=True, schedule=(800_000, 2_500_000, 100_000),
+                 hard_switch=False, disabled_rewards=(), cpg_residual=False,
+                 cpg_candidate="tracking", cpg_residual_scale=0.25):
         super().__init__()
         if render_mode not in (None, "human"):
             raise ValueError("render_mode must be None or human")
         if not 0 <= flat_probability <= 1 or not -20 <= slope_deg <= 20:
             raise ValueError("Invalid terrain settings")
+        if cpg_residual and cpg_candidate not in CANDIDATES:
+            raise ValueError(f"Unknown CPG candidate: {cpg_candidate}")
+        if cpg_residual_scale < 0:
+            raise ValueError("cpg_residual_scale must be non-negative")
         self.requested_slope = float(slope_deg)
         self.flat_probability = float(flat_probability)
         self.target_speed = float(target_speed)
         self.render_mode = render_mode
         self.randomize = randomize
         self.schedule = tuple(schedule)
+        self.hard_switch = bool(hard_switch)
+        self.disabled_rewards = tuple(disabled_rewards)
+        self.cpg_residual = bool(cpg_residual)
+        self.cpg_residual_scale = float(cpg_residual_scale)
+        self.cpg_params = CANDIDATES[cpg_candidate] if self.cpg_residual else None
         self.training_step = 10**12  # evaluation uses all reward terms by default
-        self.weights = stage_weights(self.training_step, self.schedule)
+        self.weights = stage_weights(self.training_step, self.schedule,
+                                     hard_switch=self.hard_switch,
+                                     disabled=self.disabled_rewards)
         self.client, self.ground = create_world(gui=render_mode == "human")
         try:
             self.robot = A1Robot(self.client)
@@ -52,7 +66,9 @@ class A1Env(gym.Env):
         step = int(step)
         if step != self.training_step:
             self.training_step = step
-            self.weights = stage_weights(step, self.schedule)
+            self.weights = stage_weights(step, self.schedule,
+                                         hard_switch=self.hard_switch,
+                                         disabled=self.disabled_rewards)
 
     def _state(self):
         pos, orn = p.getBasePositionAndOrientation(self.robot.body, physicsClientId=self.client)
@@ -96,7 +112,16 @@ class A1Env(gym.Env):
             raise ValueError("Action must be a finite vector of length 12")
         action = np.clip(action, -1, 1)
         previous = self.previous_action.copy()
-        target = Q_STAND + ACTION_SCALE * action
+        if self.cpg_params is None:
+            applied = action
+        else:
+            # CPG prior plus a learned residual.  A zero policy therefore
+            # reproduces the open-loop E0 gait instead of standing still.
+            phase = 2 * math.pi * self.cpg_params.frequency_hz * self.steps * CONTROL_DT
+            base_q = cpg_targets(phase, self.cpg_params)
+            base = np.clip((base_q - Q_STAND) / ACTION_SCALE, -1, 1)
+            applied = np.clip(base + self.cpg_residual_scale * action, -1, 1)
+        target = Q_STAND + ACTION_SCALE * applied
         power_sum = 0.0
         hard_count = 0
         soft_count = np.zeros(3)
