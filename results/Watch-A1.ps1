@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("course", "flat", "cpg", "course-flat")]
+    [ValidateSet("course", "flat", "cpg", "course-flat", "ramp")]
     [string]$Scene = "course",
     [switch]$Setup
 )
@@ -23,5 +23,9 @@ if ($Setup) {
 }
 $options = @($Scene)
 if ($Scene -eq "course-flat") { $options = @("course", "--slope", "0") }
+if ($Scene -eq "ramp") {
+    $viewer = Join-Path $PSScriptRoot "watch_ramp.py"
+    $options = @()
+}
 & $conda run --no-capture-output -n a1-rl python $viewer @options
 if ($LASTEXITCODE -ne 0) { throw "Viewer exited with code $LASTEXITCODE." }
